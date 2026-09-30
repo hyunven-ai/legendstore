@@ -466,8 +466,18 @@ export default function GamePage() {
             <div style={{ height: "1px", background: "var(--border)", margin: "24px 0" }} />
 
             {/* ── Pilih Nominal Top Up (ditampilkan KEDUA) ── */}
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-3">
+            <div className="mb-6 relative">
+              {/* Classic Gold Ambient Backlight */}
+              <div
+                aria-hidden="true"
+                className="absolute -top-10 left-1/2 -translate-x-1/2 w-full max-w-[500px] h-[320px] pointer-events-none"
+                style={{
+                  background: "radial-gradient(ellipse at 50% 20%, rgba(245, 158, 11, 0.12) 0%, rgba(0, 0, 0, 0) 70%)",
+                  zIndex: 0,
+                }}
+              />
+
+              <div className="flex items-center justify-between mb-3 relative z-10">
                 <label className="block text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>
                   Pilih Nominal
                   {!loadingProducts && (
@@ -479,7 +489,11 @@ export default function GamePage() {
                 {/* Grid / List Toggle */}
                 <div
                   className="flex items-center gap-1 p-1 rounded-lg"
-                  style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}
+                  style={{
+                    background: "linear-gradient(180deg, #1b1306 0%, #0d0902 100%)",
+                    border: "1px solid rgba(245, 158, 11, 0.3)",
+                    boxShadow: "0 2px 8px rgba(0,0,0,0.5)",
+                  }}
                 >
                   <button
                     id="game-view-grid"
@@ -488,8 +502,8 @@ export default function GamePage() {
                     className="w-8 h-8 rounded-md flex items-center justify-center transition-all"
                     style={
                       viewMode === "grid"
-                        ? { background: "linear-gradient(135deg, #f59e0b, #d97706)", color: "#0f172a" }
-                        : { color: "var(--text-muted)" }
+                        ? { background: "linear-gradient(135deg, #fbbf24, #d97706)", color: "#0c0802", boxShadow: "0 2px 8px rgba(245,158,11,0.5)" }
+                        : { color: "#d4a34b" }
                     }
                   >
                     <LayoutGrid size={15} />
@@ -501,8 +515,8 @@ export default function GamePage() {
                     className="w-8 h-8 rounded-md flex items-center justify-center transition-all"
                     style={
                       viewMode === "list"
-                        ? { background: "linear-gradient(135deg, #f59e0b, #d97706)", color: "#0f172a" }
-                        : { color: "var(--text-muted)" }
+                        ? { background: "linear-gradient(135deg, #fbbf24, #d97706)", color: "#0c0802", boxShadow: "0 2px 8px rgba(245,158,11,0.5)" }
+                        : { color: "#d4a34b" }
                     }
                   >
                     <List size={15} />
@@ -512,7 +526,7 @@ export default function GamePage() {
 
               {/* Category tabs — hanya tampil jika ada > 1 kategori */}
               {availableCategories.length > 1 && (
-                <div className="flex flex-wrap gap-3 mb-4">
+                <div className="flex flex-wrap gap-3 mb-4 relative z-10">
                   {/* Tombol SEMUA */}
                   <button
                     key="__all__"
@@ -521,8 +535,8 @@ export default function GamePage() {
                     className="flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition-all"
                     style={
                       activeCategory === ALL_CATEGORIES
-                        ? { background: "linear-gradient(135deg, #f59e0b, #d97706)", color: "#0f172a", boxShadow: "0 4px 15px rgba(245,158,11,0.45)" }
-                        : { background: "var(--bg-secondary)", color: "var(--text-secondary)", border: "1px solid var(--border)" }
+                        ? { background: "linear-gradient(135deg, #fbbf24, #d97706)", color: "#0c0802", boxShadow: "0 4px 18px rgba(245,158,11,0.5)", border: "1px solid #fde68a" }
+                        : { background: "linear-gradient(180deg, #1a1205 0%, #0d0802 100%)", color: "var(--text-secondary)", border: "1px solid rgba(245, 158, 11, 0.3)" }
                     }
                   >
                     🎯 Semua
@@ -572,8 +586,8 @@ export default function GamePage() {
                         onClick={() => { setActiveCategory(cat); setSelectedProduct(null); }}
                         className="flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition-all"
                         style={activeCategory?.toLowerCase() === catLower
-                          ? { background: "linear-gradient(135deg, #f59e0b, #d97706)", color: "#0f172a", boxShadow: "0 4px 15px rgba(245,158,11,0.45)" }
-                          : { background: "var(--bg-secondary)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
+                          ? { background: "linear-gradient(135deg, #fbbf24, #d97706)", color: "#0c0802", boxShadow: "0 4px 18px rgba(245,158,11,0.5)", border: "1px solid #fde68a" }
+                          : { background: "linear-gradient(180deg, #1a1205 0%, #0d0802 100%)", color: "var(--text-secondary)", border: "1px solid rgba(245, 158, 11, 0.3)" }}
                       >
                         {icon} {label}
                       </button>
@@ -655,23 +669,44 @@ export default function GamePage() {
                           onClick={() => handleSliderChange(currentValue)}
                           style={{
                             gridColumn: "1 / -1",
-                            background: isSelected ? `${game.color}15` : "var(--bg-secondary)",
-                            border: isSelected ? `2px solid ${game.color}` : "2px solid var(--border)",
-                            boxShadow: isSelected ? `0 4px 20px ${game.color}20` : "none",
+                            background: isSelected
+                              ? "radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.28) 0%, transparent 70%), linear-gradient(180deg, #301f07 0%, #150d03 100%)"
+                              : "radial-gradient(ellipse at 50% 0%, rgba(245, 158, 11, 0.16) 0%, transparent 70%), linear-gradient(180deg, #1d1406 0%, #0d0902 100%)",
+                            border: isSelected ? "2px solid #fbbf24" : "1.5px solid rgba(245, 158, 11, 0.42)",
+                            boxShadow: isSelected
+                              ? "0 0 26px rgba(251, 191, 36, 0.48), inset 0 0 14px rgba(245, 158, 11, 0.2)"
+                              : "0 4px 18px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(251, 191, 36, 0.2)",
                             borderRadius: "16px",
                             padding: "20px",
                             cursor: "pointer",
                             transition: "all 0.2s ease",
                           }}
                         >
-                          {product.is_popular && <div className="popular-badge mb-2">🔥 Best Price</div>}
+                          {product.is_popular && (
+                            <div
+                              className="popular-badge mb-2"
+                              style={{
+                                background: "linear-gradient(90deg, #d97706 0%, #fbbf24 50%, #d97706 100%)",
+                                color: "#0c0802",
+                                fontWeight: 900,
+                              }}
+                            >
+                              🔥 Best Price
+                            </div>
+                          )}
                           <div className="mb-4">
-                            <h3 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>{product.name}</h3>
-                            <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
+                            <h3 className="text-lg font-bold" style={{ color: "#ffffff", textShadow: "0 1px 3px rgba(0,0,0,0.85)" }}>{product.name}</h3>
+                            <p className="text-xs mt-1" style={{ color: "#d4a34b" }}>
                               Pilih nominal mulai {min}{unit} sampai {max}{unit}. Harga otomatis dihitung {formatCurrency(basePrice)} per {step}{unit}.
                             </p>
                           </div>
-                          <div className="flex flex-col items-center justify-center mb-6 py-4 rounded-xl" style={{ background: "rgba(0,0,0,0.2)" }}>
+                          <div
+                            className="flex flex-col items-center justify-center mb-6 py-4 rounded-xl"
+                            style={{
+                              background: "linear-gradient(180deg, rgba(16, 11, 3, 0.85) 0%, rgba(8, 5, 2, 0.98) 100%)",
+                              border: "1px solid rgba(245, 158, 11, 0.25)",
+                            }}
+                          >
                             {/* Gambar atau nilai nominal */}
                             <div className="flex items-center gap-3 mb-1">
                               {(product as any).special_image ? (
@@ -683,28 +718,32 @@ export default function GamePage() {
                               ) : (
                                 <span style={{ fontSize: 36, lineHeight: 1 }}>⭐</span>
                               )}
-                              <div className="text-3xl font-black" style={{ color: "var(--text-primary)" }}>
-                                {currentValue}<span className="text-xl">{unit}</span>
+                              <div className="text-3xl font-black" style={{ color: "#ffffff", textShadow: "0 0 12px rgba(251, 191, 36, 0.4)" }}>
+                                {currentValue}<span className="text-xl" style={{ color: "#fbbf24" }}>{unit}</span>
                               </div>
                             </div>
-                            <div className="text-lg font-bold" style={{ color: game.color }}>{formatCurrency(calculatedPrice)}</div>
+                            <div className="text-lg font-extrabold" style={{ color: "#fbbf24", textShadow: "0 0 10px rgba(245, 158, 11, 0.4)" }}>
+                              {formatCurrency(calculatedPrice)}
+                            </div>
                           </div>
                           <div className="flex items-center gap-4">
                             <button
                               onClick={(e) => { e.stopPropagation(); handleSliderChange(Math.max(min, currentValue - step)); }}
-                              className="w-12 h-10 rounded-xl flex items-center justify-center font-bold text-sm bg-white text-black hover:opacity-90 active:scale-95 transition-all flex-shrink-0"
+                              className="w-12 h-10 rounded-xl flex items-center justify-center font-bold text-sm hover:opacity-90 active:scale-95 transition-all flex-shrink-0"
+                              style={{ background: "linear-gradient(135deg, #fbbf24, #d97706)", color: "#0c0802", boxShadow: "0 2px 8px rgba(245, 158, 11, 0.4)" }}
                             >-{step}{unit}</button>
                             <div className="flex-1" onClick={e => e.stopPropagation()}>
                               <input
                                 type="range" min={min} max={max} step={step} value={currentValue}
                                 onChange={(e) => handleSliderChange(Number(e.target.value))}
                                 className="w-full h-2 rounded-lg appearance-none cursor-pointer"
-                                style={{ background: `linear-gradient(to right, ${game.color} ${((currentValue - min) / (max - min)) * 100}%, var(--border) ${((currentValue - min) / (max - min)) * 100}%)` }}
+                                style={{ background: `linear-gradient(to right, #fbbf24 ${((currentValue - min) / (max - min)) * 100}%, rgba(245, 158, 11, 0.25) ${((currentValue - min) / (max - min)) * 100}%)` }}
                               />
                             </div>
                             <button
                               onClick={(e) => { e.stopPropagation(); handleSliderChange(Math.min(max, currentValue + step)); }}
-                              className="w-12 h-10 rounded-xl flex items-center justify-center font-bold text-sm bg-white text-black hover:opacity-90 active:scale-95 transition-all flex-shrink-0"
+                              className="w-12 h-10 rounded-xl flex items-center justify-center font-bold text-sm hover:opacity-90 active:scale-95 transition-all flex-shrink-0"
+                              style={{ background: "linear-gradient(135deg, #fbbf24, #d97706)", color: "#0c0802", boxShadow: "0 2px 8px rgba(245, 158, 11, 0.4)" }}
                             >+{step}{unit}</button>
                           </div>
                         </div>
@@ -719,26 +758,7 @@ export default function GamePage() {
                           key={product.id}
                           id={`product-${product.id}`}
                           onClick={() => handleSelectProduct(product)}
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            position: "relative",
-                            padding: 0,
-                            borderRadius: "14px",
-                            border: isSelected
-                              ? `2px solid ${game.color}`
-                              : "1.5px solid var(--border)",
-                            background: isSelected
-                              ? `${game.color}18`
-                              : "var(--bg-secondary)",
-                            boxShadow: isSelected
-                              ? `0 0 0 1px ${game.color}30, 0 8px 24px ${game.color}25`
-                              : "0 1px 3px rgba(0,0,0,0.2)",
-                            cursor: "pointer",
-                            transition: "all 0.22s cubic-bezier(0.34,1.56,0.64,1)",
-                            textAlign: "left",
-                            overflow: "hidden",
-                          }}
+                          className={`coin-card-gold ${isSelected ? "selected" : ""}`}
                         >
                           {/* Popular ribbon */}
                           {product.is_popular && (
@@ -746,14 +766,16 @@ export default function GamePage() {
                               style={{
                                 position: "absolute",
                                 top: 0, left: 0, right: 0,
-                                background: "linear-gradient(90deg,#fbbf24,#f59e0b)",
-                                color: "#0f172a",
+                                background: "linear-gradient(90deg, #d97706 0%, #fbbf24 50%, #d97706 100%)",
+                                color: "#0c0802",
                                 fontSize: "9px",
-                                fontWeight: 800,
+                                fontWeight: 900,
                                 padding: "3px 0",
-                                letterSpacing: "0.04em",
+                                letterSpacing: "0.05em",
                                 textTransform: "uppercase",
                                 textAlign: "center",
+                                boxShadow: "0 2px 8px rgba(217, 119, 6, 0.5)",
+                                zIndex: 2,
                               }}
                             >🔥 Populer</span>
                           )}
@@ -766,16 +788,16 @@ export default function GamePage() {
                                 top: "8px", right: "8px",
                                 width: "18px", height: "18px",
                                 borderRadius: "50%",
-                                background: game.color,
+                                background: "linear-gradient(135deg, #fbbf24, #d97706)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                boxShadow: `0 2px 8px ${game.color}60`,
-                                zIndex: 1,
+                                boxShadow: "0 2px 10px rgba(245, 158, 11, 0.7)",
+                                zIndex: 3,
                               }}
                             >
                               <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-                                <path d="M1 4L3.5 6.5L9 1" stroke="#0f172a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                <path d="M1 4L3.5 6.5L9 1" stroke="#0c0802" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                               </svg>
                             </div>
                           )}
@@ -784,79 +806,50 @@ export default function GamePage() {
                           <div style={{ padding: product.is_popular ? "22px 10px 10px" : "10px 10px 10px", flex: 1 }}>
                             {/* Product name */}
                             <div
+                              className="coin-card-name"
                               style={{
-                                fontWeight: 700,
-                                fontSize: "12px",
-                                color: "var(--text-primary)",
-                                marginBottom: "10px",
-                                lineHeight: 1.3,
                                 paddingRight: isSelected ? "22px" : "0",
-                                wordBreak: "break-word",
-                                overflowWrap: "break-word",
                               }}
                             >
                               {product.name}
                             </div>
 
                             {/* Icon + Price row */}
-                            <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
-                              <div style={{ flexShrink: 0, width: 38, height: 38, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                                <ProductIcon product={product} size={38} />
-                              </div>
+                            <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
                               <div
                                 style={{
-                                  fontWeight: 800,
-                                  fontSize: "12px",
-                                  color: isSelected ? game.color : "var(--text-primary)",
-                                  transition: "color 0.2s ease",
-                                  minWidth: 0,
-                                  wordBreak: "break-word",
-                                  overflowWrap: "break-word",
-                                  lineHeight: 1.3,
+                                  flexShrink: 0,
+                                  width: 38,
+                                  height: 38,
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  borderRadius: "50%",
+                                  background: "radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, transparent 70%)",
                                 }}
                               >
+                                <ProductIcon product={product} size={38} />
+                              </div>
+                              <div className="coin-card-price">
                                 {formatCurrency(product.price)}
                               </div>
                             </div>
                           </div>
 
                           {/* ── Footer bar ── */}
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "space-between",
-                              padding: "6px 10px",
-                              background: "rgba(0,0,0,0.2)",
-                              borderTop: "1px solid rgba(255,255,255,0.06)",
-                            }}
-                          >
+                          <div className="coin-card-footer">
                             <span
                               style={{
                                 fontSize: "10px",
                                 fontWeight: 800,
-                                letterSpacing: "0.07em",
-                                color: "var(--text-muted)",
+                                letterSpacing: "0.08em",
+                                color: "#d97706",
                                 textTransform: "uppercase",
                               }}
                             >
                               {product.category ?? "Regular"}
                             </span>
-                            <span
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "3px",
-                                fontSize: "10px",
-                                fontWeight: 800,
-                                padding: "2px 8px",
-                                borderRadius: "6px",
-                                background: "rgba(255,255,255,0.08)",
-                                color: "var(--text-secondary)",
-                                border: "1px solid rgba(255,255,255,0.12)",
-                                letterSpacing: "0.04em",
-                              }}
-                            >
+                            <span className="coin-card-badge-fast">
                               ⚡ FAST
                             </span>
                           </div>
@@ -871,20 +864,7 @@ export default function GamePage() {
                         key={product.id}
                         id={`product-list-${product.id}`}
                         onClick={() => handleSelectProduct(product)}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "12px",
-                          width: "100%",
-                          padding: "12px 14px",
-                          borderRadius: "14px",
-                          border: isSelected ? `2px solid ${game.color}` : "1.5px solid var(--border)",
-                          background: isSelected ? `${game.color}10` : "var(--bg-secondary)",
-                          boxShadow: isSelected ? `0 2px 12px ${game.color}25` : "none",
-                          cursor: "pointer",
-                          transition: "all 0.18s ease",
-                          textAlign: "left",
-                        }}
+                        className={`coin-card-gold-list ${isSelected ? "selected" : ""}`}
                       >
                         {/* Icon */}
                         <div
@@ -892,40 +872,60 @@ export default function GamePage() {
                             width: "40px", height: "40px", borderRadius: "12px", flexShrink: 0,
                             display: "flex", alignItems: "center", justifyContent: "center",
                             fontSize: "20px",
-                            background: isSelected ? `${game.color}20` : "var(--bg-card)",
-                            border: `1.5px solid ${isSelected ? game.color + "50" : "var(--border)"}`,
+                            background: isSelected
+                              ? "radial-gradient(circle, rgba(245, 158, 11, 0.35) 0%, rgba(30, 20, 5, 0.9) 100%)"
+                              : "radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(20, 14, 4, 0.9) 100%)",
+                            border: `1.5px solid ${isSelected ? "#fbbf24" : "rgba(245, 158, 11, 0.35)"}`,
+                            boxShadow: isSelected ? "0 0 12px rgba(245, 158, 11, 0.4)" : "none",
                           }}
                         >
                           <ProductIcon product={product} size={38} />
                         </div>
                         {/* Name + sub */}
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 700, fontSize: "14px", color: "var(--text-primary)", lineHeight: 1.2 }}>
+                          <div
+                            style={{
+                              fontWeight: 700,
+                              fontSize: "14px",
+                              color: isSelected ? "#fef08a" : "#ffffff",
+                              lineHeight: 1.2,
+                              textShadow: "0 1px 3px rgba(0,0,0,0.85)",
+                            }}
+                          >
                             {product.name}
                             {product.is_popular && (
-                              <span style={{ marginLeft: "6px", color: "#ef4444", fontWeight: 700 }}>🔥</span>
+                              <span style={{ marginLeft: "6px", color: "#fbbf24", fontWeight: 700 }}>🔥</span>
                             )}
                           </div>
-                          <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "2px" }}>
+                          <div style={{ fontSize: "11px", color: "#d4a34b", marginTop: "2px" }}>
                             {product.amount} {product.category?.toUpperCase()}
                           </div>
                         </div>
                         {/* Price + checkmark */}
                         <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
-                          <span style={{ fontWeight: 800, fontSize: "14px", color: game.color }}>
+                          <span
+                            style={{
+                              fontWeight: 900,
+                              fontSize: "14px",
+                              color: "#fbbf24",
+                              textShadow: "0 0 10px rgba(245, 158, 11, 0.4)",
+                            }}
+                          >
                             {formatCurrency(product.price)}
                           </span>
                           {isSelected && (
                             <div
                               style={{
                                 width: "20px", height: "20px", borderRadius: "50%",
-                                background: game.color, display: "flex",
+                                background: "linear-gradient(135deg, #fbbf24, #d97706)",
+                                display: "flex",
                                 alignItems: "center", justifyContent: "center",
                                 flexShrink: 0,
+                                boxShadow: "0 2px 8px rgba(245, 158, 11, 0.6)",
                               }}
                             >
                               <svg width="11" height="8" viewBox="0 0 11 8" fill="none">
-                                <path d="M1 4L4 7L10 1" stroke="#0f172a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                <path d="M1 4L4 7L10 1" stroke="#0c0802" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                               </svg>
                             </div>
                           )}
@@ -945,14 +945,18 @@ export default function GamePage() {
               {/* Paket dipilih (summary) */}
               {selectedProduct && (
                 <div
-                  className="rounded-2xl p-3 mb-4 flex items-center justify-between"
-                  style={{ background: `${game.color}12`, border: `1.5px solid ${game.color}35` }}
+                  className="rounded-2xl p-3.5 mb-4 flex items-center justify-between"
+                  style={{
+                    background: "linear-gradient(135deg, rgba(46, 30, 7, 0.95) 0%, rgba(20, 13, 3, 0.95) 100%)",
+                    border: "1.5px solid rgba(251, 191, 36, 0.45)",
+                    boxShadow: "0 0 20px rgba(245, 158, 11, 0.25)",
+                  }}
                 >
                   <div>
-                    <div className="text-xs font-semibold mb-0.5" style={{ color: "var(--text-muted)" }}>Paket dipilih</div>
-                    <div className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>{selectedProduct.name}</div>
+                    <div className="text-xs font-semibold mb-0.5" style={{ color: "#d4a34b" }}>Paket dipilih</div>
+                    <div className="text-sm font-bold" style={{ color: "#ffffff" }}>{selectedProduct.name}</div>
                   </div>
-                  <div className="text-base font-black" style={{ color: game.color }}>
+                  <div className="text-base font-black" style={{ color: "#fbbf24", textShadow: "0 0 10px rgba(245, 158, 11, 0.4)" }}>
                     {formatCurrency(selectedProduct.price)}
                   </div>
                 </div>
