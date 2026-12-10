@@ -9,7 +9,7 @@ import AlarmControl from "@/components/AlarmControl";
 import {
   Search, RefreshCw, Trash2, CheckCircle, XCircle, Clock,
   Loader2, CalendarDays, FilterX, ChevronDown, Copy, Check,
-  Zap, MessageCircle, Save, History, Plus, X, AlertCircle, BarChart2,
+  Zap, MessageCircle, Save, History, Plus, X, AlertCircle, BarChart2, Settings,
 } from "lucide-react";
 
 interface BongkarRequest {
@@ -114,6 +114,20 @@ export default function AdminBongkarChipPage() {
   // Modal pembayaran — muncul saat status diubah ke "selesai"
   const [payModal, setPayModal] = useState<{ id: string; nominal: string } | null>(null);
   const [paySubmitting, setPaySubmitting] = useState(false);
+
+  // Modal pengaturan bongkar per game (Tujuan ID & Rate Bongkar)
+  interface GameBongkarConfig {
+    id: string;
+    name: string;
+    emoji?: string;
+    tujuanIdBongkar: string;
+    rateBongkar: string;
+  }
+  const [showSettings, setShowSettings] = useState(false);
+  const [gameConfigs, setGameConfigs] = useState<GameBongkarConfig[]>([]);
+  const [loadingSettings, setLoadingSettings] = useState(false);
+  const [savingGameId, setSavingGameId] = useState<string | null>(null);
+  const [settingsMsg, setSettingsMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   // Date
   // Pakai tanggal lokal WIB — bukan UTC (toISOString bisa balik tanggal kemarin sebelum jam 07:00 WIB)
@@ -393,6 +407,58 @@ export default function AdminBongkarChipPage() {
 
   const copy = (text: string, key: string) => { navigator.clipboard.writeText(text); setCopied(key); setTimeout(() => setCopied(null), 2000); };
 
+  const openSettings = async () => {
+    setShowSettings(true);
+    setSettingsMsg(null);
+    setLoadingSettings(true);
+    try {
+      const res = await fetch("/api/admin/games", { cache: "no-store" });
+      const data = await res.json();
+      const list = (data.games ?? []).map((g: any) => ({
+        id: g.id,
+        name: g.name,
+        emoji: g.emoji ?? "🎮",
+        tujuanIdBongkar: g.tujuanIdBongkar ?? "",
+        rateBongkar: g.rateBongkar != null ? String(g.rateBongkar) : "",
+      }));
+      setGameConfigs(list);
+    } catch {
+      setSettingsMsg({ type: "err", text: "Gagal memuat daftar game." });
+    } finally {
+      setLoadingSettings(false);
+    }
+  };
+
+  const handleSaveGameConfig = async (cfg: GameBongkarConfig) => {
+    setSavingGameId(cfg.id);
+    setSettingsMsg(null);
+    try {
+      const rateNum = cfg.rateBongkar.trim() ? parseInt(cfg.rateBongkar.trim(), 10) : null;
+      if (cfg.rateBongkar.trim() && (isNaN(rateNum!) || rateNum! < 0)) {
+        setSettingsMsg({ type: "err", text: `Harga bongkar untuk ${cfg.name} tidak valid.` });
+        setSavingGameId(null);
+        return;
+      }
+      const res = await fetch(`/api/admin/games/${cfg.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tujuanIdBongkar: cfg.tujuanIdBongkar.trim() || null,
+          rateBongkar: rateNum,
+        }),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        throw new Error(d.error ?? "Gagal menyimpan pengaturan");
+      }
+      setSettingsMsg({ type: "ok", text: `Pengaturan ${cfg.name} berhasil disimpan.` });
+    } catch (e: any) {
+      setSettingsMsg({ type: "err", text: e.message ?? "Gagal menyimpan pengaturan." });
+    } finally {
+      setSavingGameId(null);
+    }
+  };
+
   return (
     <>
       {/* Header */}
@@ -426,6 +492,14 @@ export default function AdminBongkarChipPage() {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <AlarmControl config={alarmConfig} onChange={updateConfig} onTest={testAlarm} pendingCount={pendingCount} />
+          <button
+            id="btn-pengaturan-bongkar"
+            onClick={openSettings}
+            className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all hover:opacity-80"
+            style={{ background: "rgba(251,191,36,0.12)", border: "1px solid rgba(251,191,36,0.3)", color: "#fbbf24" }}
+          >
+            <Settings size={14} /> Pengaturan Bongkar
+          </button>
           <Link
             href="/admin/bongkar/analytics"
             className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all hover:opacity-80"
@@ -1174,6 +1248,117 @@ export default function AdminBongkarChipPage() {
                 {paySubmitting ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle size={14} />}
                 {paySubmitting ? "Menyimpan..." : "Tandai Selesai"}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── MODAL PENGATURAN BONGKAR PER GAME ── */}
+      {showSettings && (
+        <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0,0,0,0.65)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}>
+          <div className="card p-6" style={{ maxWidth: "640px", width: "100%", maxHeight: "88vh", display: "flex", flexDirection: "column" }}>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(251,191,36,0.15)" }}>
+                  <Settings size={20} style={{ color: "#fbbf24" }} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-base" style={{ color: "var(--text-primary)" }}>Pengaturan Bongkar per Game</h3>
+                  <p className="text-xs" style={{ color: "var(--text-muted)" }}>Atur Tujuan Chip ID Admin dan Harga Bongkar (per 1B) untuk setiap game</p>
+                </div>
+              </div>
+              <button onClick={() => setShowSettings(false)} className="p-1.5 rounded-lg hover:opacity-80" style={{ color: "var(--text-muted)" }}>
+                <X size={18} />
+              </button>
+            </div>
+
+            {settingsMsg && (
+              <div
+                className="mb-4 px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2"
+                style={{
+                  background: settingsMsg.type === "ok" ? "rgba(16,185,129,0.12)" : "rgba(239,68,68,0.12)",
+                  border: `1px solid ${settingsMsg.type === "ok" ? "rgba(16,185,129,0.3)" : "rgba(239,68,68,0.3)"}`,
+                  color: settingsMsg.type === "ok" ? "#10b981" : "#ef4444",
+                }}
+              >
+                {settingsMsg.type === "ok" ? <CheckCircle size={14} /> : <AlertCircle size={14} />}
+                {settingsMsg.text}
+              </div>
+            )}
+
+            <div className="overflow-y-auto flex-1 pr-1 space-y-3">
+              {loadingSettings ? (
+                <div className="py-10 flex items-center justify-center gap-2 text-sm" style={{ color: "var(--text-muted)" }}>
+                  <Loader2 size={16} className="animate-spin" /> Memuat daftar game...
+                </div>
+              ) : gameConfigs.length === 0 ? (
+                <div className="py-10 text-center text-sm" style={{ color: "var(--text-muted)" }}>
+                  Belum ada game terdaftar.
+                </div>
+              ) : (
+                gameConfigs.map((cfg) => {
+                  const previewRate = cfg.rateBongkar.trim() && !isNaN(Number(cfg.rateBongkar))
+                    ? `Rp ${Number(cfg.rateBongkar).toLocaleString("id-ID")} / 1B`
+                    : "Default (Rp 59.000 / 1B)";
+                  return (
+                    <div
+                      key={cfg.id}
+                      className="p-4 rounded-xl"
+                      style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}
+                    >
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg">{cfg.emoji}</span>
+                          <span className="font-bold text-sm" style={{ color: "var(--text-primary)" }}>{cfg.name}</span>
+                        </div>
+                        <span className="text-xs font-semibold px-2.5 py-1 rounded-lg" style={{ background: "rgba(251,191,36,0.12)", color: "#fbbf24" }}>
+                          {previewRate}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <div>
+                          <label className="block text-xs font-semibold mb-1" style={{ color: "var(--text-secondary)" }}>
+                            Tujuan Chip ID Bongkar Admin
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Contoh: 123456789"
+                            value={cfg.tujuanIdBongkar}
+                            onChange={(e) => setGameConfigs(prev => prev.map(item => item.id === cfg.id ? { ...item, tujuanIdBongkar: e.target.value } : item))}
+                            className="input-styled"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold mb-1" style={{ color: "var(--text-secondary)" }}>
+                            Harga Bongkar / 1B (Rp)
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            placeholder="Contoh: 59000"
+                            value={cfg.rateBongkar}
+                            onChange={(e) => setGameConfigs(prev => prev.map(item => item.id === cfg.id ? { ...item, rateBongkar: e.target.value } : item))}
+                            className="input-styled"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end">
+                        <button
+                          onClick={() => handleSaveGameConfig(cfg)}
+                          disabled={savingGameId === cfg.id}
+                          className="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:opacity-90"
+                          style={{ background: "linear-gradient(135deg,#fbbf24,#f59e0b)", color: "#0f172a" }}
+                        >
+                          {savingGameId === cfg.id ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+                          {savingGameId === cfg.id ? "Menyimpan..." : "Simpan"}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
         </div>

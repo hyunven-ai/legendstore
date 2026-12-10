@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createServerSupabase } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,7 @@ export async function PATCH(
       .single();
 
     if (error) throw error;
+    revalidatePath("/api/games");
     return NextResponse.json({ game: data });
   } catch (err) {
     console.error("[PATCH /api/admin/games/[id]]", err);

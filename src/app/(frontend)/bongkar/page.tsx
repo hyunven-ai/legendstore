@@ -93,7 +93,7 @@ export default function BongkarChipPage() {
   // Daftar game dari API
   const [gameList, setGameList] = useState<any[]>([]);
   useEffect(() => {
-    fetch("/api/games?limit=100")
+    fetch("/api/games?limit=100", { cache: "no-store" })
       .then(r => r.json())
       .then(d => {
         const games = (d.games ?? []).filter((g: any) => g.name);
@@ -318,25 +318,38 @@ Mohon proses request bongkar chip saya. Terima kasih! 🙏`;
               {/* Form body */}
               <div style={{ padding: "24px 28px 32px" }}>
                 {/* Info boxes */}
-                {selectedGame?.tujuanIdBongkar && (
-                  <div style={{
-                    border: "1px solid var(--border)",
-                    borderRadius: "14px", marginBottom: "16px", overflow: "hidden",
-                    padding: "14px 16px", background: "rgba(16, 185, 129, 0.05)"
-                  }}>
-                    <p style={{ fontWeight: 700, fontSize: "13px", color: "var(--text-primary)", marginBottom: "8px" }}>
-                      Tujuan ID Bongkar
-                    </p>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--bg-secondary)", border: "1px solid var(--border)", borderRadius: "10px", padding: "10px 14px" }}>
-                      <span style={{ fontSize: "18px", fontWeight: 900, color: "var(--gold-light, #f59e0b)", letterSpacing: "1px" }}>{selectedGame.tujuanIdBongkar}</span>
-                      <button type="button" onClick={() => handleCopyId(selectedGame.tujuanIdBongkar!)} style={{ display: "flex", alignItems: "center", gap: "6px", background: "rgba(251, 191, 36, 0.15)", border: "1px solid rgba(251, 191, 36, 0.3)", padding: "6px 12px", borderRadius: "8px", color: "#f59e0b", fontSize: "12px", fontWeight: 700, cursor: "pointer", transition: "all 0.2s" }}>
-                        {copySuccess ? <CheckCircle size={14} /> : <Copy size={14} />}
-                        {copySuccess ? "Disalin!" : "Copy ID"}
-                      </button>
+                <div style={{
+                  border: "1px solid var(--border)",
+                  borderRadius: "14px", marginBottom: "16px", overflow: "hidden",
+                  padding: "14px 16px",
+                  background: selectedGame?.tujuanIdBongkar ? "rgba(16, 185, 129, 0.05)" : "var(--bg-secondary)",
+                }}>
+                  <p style={{ fontWeight: 700, fontSize: "13px", color: "var(--text-primary)", marginBottom: "8px" }}>
+                    Tujuan Chip ID Bongkar Admin
+                  </p>
+                  {selectedGame?.tujuanIdBongkar ? (
+                    <>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--bg-secondary)", border: "1px solid var(--border)", borderRadius: "10px", padding: "10px 14px" }}>
+                        <span style={{ fontSize: "18px", fontWeight: 900, color: "var(--gold-light, #f59e0b)", letterSpacing: "1px" }}>
+                          {selectedGame.tujuanIdBongkar}
+                        </span>
+                        <button type="button" onClick={() => handleCopyId(selectedGame.tujuanIdBongkar!)} style={{ display: "flex", alignItems: "center", gap: "6px", background: "rgba(251, 191, 36, 0.15)", border: "1px solid rgba(251, 191, 36, 0.3)", padding: "6px 12px", borderRadius: "8px", color: "#f59e0b", fontSize: "12px", fontWeight: 700, cursor: "pointer", transition: "all 0.2s" }}>
+                          {copySuccess ? <CheckCircle size={14} /> : <Copy size={14} />}
+                          {copySuccess ? "Disalin!" : "Copy ID"}
+                        </button>
+                      </div>
+                      <p style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "8px" }}>
+                        Silakan transfer chip ke ID di atas sebelum mengisi form.
+                      </p>
+                    </>
+                  ) : (
+                    <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "10px", padding: "10px 14px" }}>
+                      <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-muted)" }}>
+                        {selectedGame ? "Belum diatur oleh admin" : "Pilih game untuk melihat Tujuan ID"}
+                      </span>
                     </div>
-                    <p style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "8px" }}>Silakan transfer ke ID di atas sebelum mengisi form.</p>
-                  </div>
-                )}
+                  )}
+                </div>
 
                 <div style={{
                   border: "1px solid var(--border)",
